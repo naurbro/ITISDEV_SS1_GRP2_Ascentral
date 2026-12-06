@@ -247,6 +247,7 @@ CREATE TABLE announcements (
     announcement_id INT AUTO_INCREMENT PRIMARY KEY,
     title           VARCHAR(150) NOT NULL,
     body            TEXT NOT NULL,
+    audience        ENUM('Everyone', 'Officers') NOT NULL DEFAULT 'Everyone',  -- Everyone = also on the public page
     posted_by       INT NOT NULL,
     posted_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (posted_by) REFERENCES users(user_id)

@@ -21,6 +21,11 @@ if (!$partner) {
 $newDeliverable = ['description' => '', 'due_date' => ''];
 $errors = [];
 
+// Which deliverable is being edited (from the Edit link, or after a failed save)
+$editId = (int) ($_GET['edit'] ?? 0);
+$editValues = null;
+$editErrors = [];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
@@ -41,6 +46,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: view.php?id=' . $id . '&msg=deliverable_added');
             exit;
         }
+    }
+
+    if ($action === 'update') {
+        $editId = (int) ($_POST['deliverable_id'] ?? 0);
+        $editValues = [
+            'description' => trim($_POST['description'] ?? ''),
+            'due_date'    => trim($_POST['due_date'] ?? ''),
+        ];
+        if ($editValues['description'] === '' || mb_strlen($editValues['description']) > 255) {
+            $editErrors['description'] = 'Describe the deliverable (up to 255 characters).';
+        }
+        if (!valid_date($editValues['due_date'])) {
+            $editErrors['due_date'] = 'Choose a due date.';
+        }
+        if (!$editErrors) {
+            $stmt = $pdo->prepare('UPDATE deliverables SET description = ?, due_date = ? WHERE deliverable_id = ? AND partner_id = ?');
+            $stmt->execute([$editValues['description'], $editValues['due_date'], $editId, $id]);
+            header('Location: view.php?id=' . $id . '&msg=deliverable_updated');
+            exit;
+        }
+    }
+
+    if ($action === 'delete') {
+        $stmt = $pdo->prepare('DELETE FROM deliverables WHERE deliverable_id = ? AND partner_id = ?');
+        $stmt->execute([(int) ($_POST['deliverable_id'] ?? 0), $id]);
+        header('Location: view.php?id=' . $id . '&msg=deliverable_deleted');
+        exit;
     }
 
     if ($action === 'done' || $action === 'reopen') {
@@ -64,6 +96,8 @@ $messages = [
     'deliverable_added' => 'Deliverable added.',
     'marked_done'       => 'Deliverable marked as done.',
     'reopened'          => 'Deliverable moved back to pending.',
+    'deliverable_updated' => 'Deliverable updated.',
+    'deliverable_deleted' => 'Deliverable deleted.',
 ];
 $flash = $messages[$_GET['msg'] ?? ''] ?? null;
 $fmt = fn(?string $d) => $d ? date('M j, Y', strtotime($d)) : '—';
@@ -74,7 +108,7 @@ $activeNav    = 'partners';
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 <?php if ($flash): ?><div class="alert alert-success"><?= e($flash) ?></div><?php endif; ?>
-<?php if ($errors): ?><div class="alert alert-error">Please fix the deliverable details below.</div><?php endif; ?>
+<?php if ($errors || $editErrors): ?><div class="alert alert-error">Please fix the deliverable details below.</div><?php endif; ?>
 
 <div class="page-head">
     <a href="index.php">← All partners</a>
@@ -96,6 +130,27 @@ require_once __DIR__ . '/../../includes/header.php';
                     <thead><tr><th>Deliverable</th><th>Due date</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                     <?php foreach ($deliverables as $d): [$state, $label] = due_state($d['due_date'], $d['status']); ?>
+                        <?php if ((int) $d['deliverable_id'] === $editId):
+                            $values = $editValues ?? ['description' => $d['description'], 'due_date' => $d['due_date']]; ?>
+                            <tr class="is-editing">
+                                <td colspan="4">
+                                    <form method="post" class="row-edit" novalidate>
+                                        <input type="hidden" name="action" value="update">
+                                        <input type="hidden" name="deliverable_id" value="<?= (int) $d['deliverable_id'] ?>">
+                                        <div class="field <?= isset($editErrors['description']) ? 'has-error' : '' ?>">
+                                            <input type="text" name="description" maxlength="255" value="<?= e($values['description']) ?>" aria-label="Deliverable" autofocus>
+                                            <?php if (isset($editErrors['description'])): ?><div class="field-error"><?= e($editErrors['description']) ?></div><?php endif; ?>
+                                        </div>
+                                        <div class="field <?= isset($editErrors['due_date']) ? 'has-error' : '' ?>">
+                                            <input type="date" name="due_date" value="<?= e($values['due_date']) ?>" aria-label="Due date">
+                                            <?php if (isset($editErrors['due_date'])): ?><div class="field-error"><?= e($editErrors['due_date']) ?></div><?php endif; ?>
+                                        </div>
+                                        <button type="submit" class="btn btn-small">Save</button>
+                                        <a href="view.php?id=<?= $id ?>" class="btn btn-secondary btn-small">Cancel</a>
+                                    </form>
+                                </td>
+                            </tr>
+                            <?php continue; endif; ?>
                         <tr class="<?= $d['status'] === 'Done' ? 'is-done' : ($state === 'overdue' ? 'is-overdue' : '') ?>">
                             <td><?= e($d['description']) ?></td>
                             <td>
@@ -116,14 +171,22 @@ require_once __DIR__ . '/../../includes/header.php';
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <form method="post">
-                                    <input type="hidden" name="deliverable_id" value="<?= (int) $d['deliverable_id'] ?>">
-                                    <?php if ($d['status'] === 'Done'): ?>
-                                        <button type="submit" name="action" value="reopen" class="link-btn">Reopen</button>
-                                    <?php else: ?>
-                                        <button type="submit" name="action" value="done" class="btn btn-secondary btn-small">Mark done</button>
-                                    <?php endif; ?>
-                                </form>
+                                <div class="row-actions">
+                                    <form method="post">
+                                        <input type="hidden" name="deliverable_id" value="<?= (int) $d['deliverable_id'] ?>">
+                                        <?php if ($d['status'] === 'Done'): ?>
+                                            <button type="submit" name="action" value="reopen" class="link-btn">Reopen</button>
+                                        <?php else: ?>
+                                            <button type="submit" name="action" value="done" class="btn btn-secondary btn-small">Mark done</button>
+                                        <?php endif; ?>
+                                    </form>
+                                    <a href="view.php?id=<?= $id ?>&amp;edit=<?= (int) $d['deliverable_id'] ?>" class="link-btn">Edit</a>
+                                    <form method="post" onsubmit="return confirm('Delete this deliverable?');">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="deliverable_id" value="<?= (int) $d['deliverable_id'] ?>">
+                                        <button type="submit" class="link-btn danger">Delete</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>

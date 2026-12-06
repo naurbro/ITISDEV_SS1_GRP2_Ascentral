@@ -258,3 +258,57 @@ textarea { min-height: 96px; resize: vertical; }
     .two-col { grid-template-columns: 1fr; }
     .inline-form { grid-template-columns: 1fr; }
 }
+
+/* Deliverable row actions and inline editing */
+.row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; white-space: nowrap; }
+.row-actions form { margin: 0; }
+.link-btn.danger { color: var(--red-600); }
+tr.is-editing { background: var(--green-50); }
+tr.is-editing:hover { background: var(--green-50); }
+.row-edit { display: grid; grid-template-columns: minmax(0, 1fr) 170px auto auto; gap: 10px; align-items: start; }
+.row-edit .field { margin: 0; }
+.row-edit .btn { margin-top: 2px; }
+
+/* ---------- Announcements ---------- */
+.feed { display: flex; flex-direction: column; gap: 14px; }
+.announcement { padding: 20px 22px; }
+.announcement-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.announcement-head .avatar { background: var(--green-100); color: var(--green-700); }
+.announcement-head strong { display: block; font-size: 14px; }
+.announcement-head small { color: var(--gray-500); font-size: 12px; }
+.announcement-head > a.link-btn { margin-left: auto; font-size: 13px; }
+.announcement-head form { margin-left: 14px; }
+.announcement h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.announcement p { margin: 0; color: var(--gray-700); white-space: pre-line; overflow-wrap: anywhere; }
+.announcement.is-new { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(95, 138, 97, .15); }
+.new-pill { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--amber-100); color: #a5601c; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.composer { position: sticky; top: 24px; }
+.composer form { padding: 20px; }
+.char-hint { color: var(--gray-500); font-size: 12px; margin-top: 6px; }
+.announcement-head .link-btn.danger { font-size: 13px; }
+.announcement.is-editing { border-color: var(--green-500); background: var(--green-50); }
+.announcement.is-editing .field:last-of-type { margin-bottom: 0; }
+.edit-actions { display: flex; gap: 10px; margin-top: 14px; }
+
+/* Announcement audience (Everyone / Officers only) */
+.field-label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: var(--gray-700); }
+.audience-picker { display: grid; gap: 8px; }
+.audience-picker label { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border: 1px solid var(--gray-300); border-radius: 10px; background: var(--white); cursor: pointer; font-weight: 400; }
+.audience-picker label:has(input:checked) { border-color: var(--green-500); background: var(--green-50); box-shadow: 0 0 0 3px rgba(95, 138, 97, .15); }
+.audience-picker input { width: auto; margin: 3px 0 0; accent-color: var(--green-600); }
+.audience-picker strong { display: block; font-size: 13px; color: var(--gray-900); }
+.audience-picker small { display: block; font-size: 12px; color: var(--gray-500); }
+.audience-tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--green-100); color: var(--green-700); font-size: 11px; font-weight: 600; }
+.audience-tag.is-officers { background: var(--gray-200); color: var(--gray-700); }
+.public-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding: 14px 18px; background: var(--green-50); border-color: var(--green-100); color: var(--green-700); font-size: 13px; }
+.public-banner .btn { white-space: nowrap; }
+
+/* Public announcements page (no sidebar, no login) */
+.public-body { background: var(--gray-100); }
+.public-hero { display: flex; align-items: center; gap: 18px; padding: 40px max(24px, calc((100vw - 720px) / 2)); background: linear-gradient(135deg, var(--green-900), var(--green-700)); color: var(--white); }
+.public-hero img { width: 64px; height: 64px; border-radius: 50%; background: var(--white); padding: 3px; }
+.public-hero h1 { margin: 0 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.public-hero p { margin: 0; color: rgba(255, 255, 255, .78); }
+.public-feed { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 28px auto; padding: 0 24px; }
+.public-date { display: block; margin-bottom: 6px; color: var(--gray-500); font-size: 12px; font-weight: 500; }
+.public-footer { padding: 8px 24px 40px; text-align: center; color: var(--gray-500); font-size: 12px; }
