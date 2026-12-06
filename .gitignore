@@ -1,0 +1,11 @@
+# Each member keeps their own database login (XAMPP and MAMP differ)
+config/database.php
+
+# Uploaded files (receipts, templates) stay on each computer
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Mac and editor files
+.DS_Store
+.vscode/
+.idea/
