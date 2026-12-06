@@ -7,6 +7,9 @@
 
 require_once __DIR__ . '/../config/database.php';
 
+// Use Philippine time for dates (e.g. today's date in forms)
+date_default_timezone_set('Asia/Manila');
+
 try {
     $pdo = new PDO(
         'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
