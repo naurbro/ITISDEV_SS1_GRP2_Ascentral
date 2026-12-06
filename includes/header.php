@@ -20,6 +20,7 @@ $activeNav    = $activeNav ?? '';
 $icons = [
     'dashboard'     => '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     'members'       => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+    'officers'      => '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.9-3.8 3.6-6 7-6s6.1 2.2 7 6"/><path d="M12 14.5l1.4 2.6L12 20l-1.4-2.9z"/>',
     'partners'      => '<path d="M8 13l-3.5-3.5a2.1 2.1 0 0 1 0-3l1-1a2.1 2.1 0 0 1 3 0L12 8"/><path d="M16 11l3.5 3.5a2.1 2.1 0 0 1 0 3l-1 1a2.1 2.1 0 0 1-3 0L12 16"/><path d="M8.5 15.5l7-7"/>',
     'announcements' => '<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>',
 ];
@@ -27,6 +28,7 @@ $icons = [
 $navItems = [
     'dashboard'     => ['Dashboard',     '/index.php'],
     'members'       => ['Members',       '/modules/members/index.php'],
+    'officers'      => ['Officers',      '/modules/members/officers.php'],
     'partners'      => ['Partners',      '/modules/partners/index.php'],
     'announcements' => ['Announcements', '/modules/announcements/index.php'],
 ];

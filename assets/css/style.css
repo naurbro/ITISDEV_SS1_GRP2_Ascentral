@@ -143,6 +143,7 @@ h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
 .stat-icon.green { background: var(--green-100); color: var(--green-600); }
 .stat-icon.amber { background: var(--amber-100); color: var(--amber-500); }
 .stat-icon.gray  { background: var(--gray-100); color: var(--gray-500); }
+.stat-icon.red   { background: var(--red-50); color: var(--red-600); }
 .stat span { display: block; color: var(--gray-500); font-size: 13px; font-weight: 500; }
 .stat strong { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 
@@ -163,7 +164,7 @@ tbody tr:last-child td { border-bottom: none; }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .badge-active { background: var(--green-100); color: var(--green-700); }
-.badge-inactive { background: var(--gray-100); color: var(--gray-500); }
+.badge-inactive { background: var(--red-50); color: var(--red-600); }
 
 /* Forms */
 .filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -205,3 +206,18 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
     .form-grid { grid-template-columns: 1fr; }
     .topbar, .content { padding-left: 20px; padding-right: 20px; }
 }
+
+/* ---------- Officer directory ---------- */
+.term-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--gray-200); color: var(--gray-700); font-weight: 600; font-size: 13px; }
+.term-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green-500); }
+.branch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px 20px; align-items: start; }
+.branch-block { margin: 0; }
+.branch-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gray-500); }
+.branch-title .count { padding: 1px 8px; border-radius: 999px; background: var(--gray-200); color: var(--gray-700); font-size: 11px; letter-spacing: 0; }
+.officer-grid { display: grid; gap: 12px; }
+.officer-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.officer-card .avatar { width: 46px; height: 46px; font-size: 14px; }
+.officer-card.exec .avatar { background: var(--amber-100); color: #a5601c; }
+.officer-card strong { display: block; font-weight: 700; }
+.officer-card .role { display: block; color: var(--green-600); font-weight: 600; font-size: 13px; }
+.officer-card small { color: var(--gray-500); font-size: 12px; word-break: break-all; }

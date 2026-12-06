@@ -50,15 +50,15 @@ $initials = fn(array $m) => strtoupper(mb_substr($m['first_name'], 0, 1) . mb_su
 
 <div class="stats">
     <div class="stat">
-        <div class="stat-icon green"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/></svg></div>
+        <div class="stat-icon gray"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/></svg></div>
         <div><span>Total members</span><strong><?= $total ?></strong></div>
     </div>
     <div class="stat">
-        <div class="stat-icon amber"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <div class="stat-icon green"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
         <div><span>Active</span><strong><?= $counts['Active'] ?></strong></div>
     </div>
     <div class="stat">
-        <div class="stat-icon gray"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div>
+        <div class="stat-icon red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div>
         <div><span>Inactive</span><strong><?= $counts['Inactive'] ?></strong></div>
     </div>
 </div>
