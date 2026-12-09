@@ -1,19 +1,57 @@
+
 <?php
-// Temporary home page: checks that the app can reach the database.
-// Will be replaced by the login page / dashboard.
 require_once __DIR__ . '/includes/db.php';
-$tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+require_once __DIR__ . '/includes/auth.php';
+
+// Require login.
+if (!is_logged_in()) {
+    header('Location: login.php');
+    exit;
+}
+
+// Retrieve current user.
+$user = auth_user($pdo);
+
+if (!$user) {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: login.php');
+    exit;
+}
+
+// Require privacy consent.
+if (empty($user['privacy_consent_at'])) {
+    header('Location: privacy_notice.php');
+    exit;
+}
+
+$pageTitle = 'Dashboard';
+$pageSubtitle = 'Welcome to the Animo Ascend Management System.';
+$activeNav = 'dashboard';
+
+require_once __DIR__ . '/includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Ascentral – Setup Check</title>
-    <style>body{font-family:system-ui,Arial,sans-serif;max-width:640px;margin:40px auto;padding:0 16px}</style>
-</head>
-<body>
-    <h1>Ascentral</h1>
-    <p style="color:green"><strong>Connected to the database.</strong></p>
-    <p><?= count($tables) ?> tables found in <code><?= e(DB_NAME) ?></code>.</p>
-</body>
-</html>
+
+<div class="card card-pad">
+    <h2>Welcome to Ascentral!</h2>
+
+    <p>
+        You are successfully signed in as
+        <strong><?= e($user['email']) ?></strong>.
+    </p>
+
+    <p>
+        Your role:
+        <strong><?= e($user['role_name']) ?></strong>
+    </p>
+
+    <p>
+        Your privacy notice has been accepted.
+    </p>
+
+    <a href="logout.php" class="btn">
+        Sign Out
+    </a>
+</div>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

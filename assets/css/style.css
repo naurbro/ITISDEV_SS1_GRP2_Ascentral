@@ -312,3 +312,20 @@ tr.is-editing:hover { background: var(--green-50); }
 .public-feed { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 28px auto; padding: 0 24px; }
 .public-date { display: block; margin-bottom: 6px; color: var(--gray-500); font-size: 12px; font-weight: 500; }
 .public-footer { padding: 8px 24px 40px; text-align: center; color: var(--gray-500); font-size: 12px; }
+
+.register-link {
+    text-align: center;
+    margin-top: 22px;
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+.register-link a {
+    color: #245B43;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
