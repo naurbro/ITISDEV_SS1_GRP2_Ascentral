@@ -88,6 +88,11 @@ $navItems = [
         'path' => '/modules/finance/index.php',
         'permission' => 'finance'
     ],
+    'import' => [
+        'label' => 'Data Import',
+        'path' => '/modules/import/index.php',
+        'permission' => ['members', 'finance']   // visible with either permission
+    ],
     'users' => [
         'label' => 'User Management',
         'path' => '/modules/users/role_management.php',
@@ -127,6 +132,8 @@ $icons = [
 
     'finance' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
 
+    'import' => '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+
     'users' => '<circle cx="9" cy="8" r="3"/><path d="M2 20c.5-3.5 3-5 7-5s6.5 1.5 7 5M17 8h5M19.5 5.5v5"/>',
 
     'turnover' => '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
@@ -137,8 +144,11 @@ $visibleNav = [];
 
 if ($user) {
     foreach ($navItems as $key => $item) {
-        if (has_module_permission($pdo, $item['permission'])) {
-            $visibleNav[$key] = $item;
+        foreach ((array) $item['permission'] as $perm) {
+            if (has_module_permission($pdo, $perm)) {
+                $visibleNav[$key] = $item;
+                break;
+            }
         }
     }
 }
