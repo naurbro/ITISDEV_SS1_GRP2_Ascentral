@@ -1,3 +1,4 @@
+
 <?php
 // Shared Ascentral page header.
 require_once __DIR__ . '/db.php';
@@ -13,23 +14,8 @@ $pageTitle = $pageTitle ?? 'Ascentral';
 $pageSubtitle = $pageSubtitle ?? '';
 $activeNav = $activeNav ?? '';
 
-// Get the currently logged-in user and resolve their full name if linked to a member record.
+// Get the currently logged-in user.
 $user = auth_user($pdo);
-$displayName = 'Guest';
-$avatarInitial = 'G';
-
-if ($user) {
-    $displayName = $user['email'];
-    if (!empty($user['member_id'])) {
-        $nameStmt = $pdo->prepare("SELECT first_name, last_name FROM members WHERE member_id = ? LIMIT 1");
-        $nameStmt->execute([(int) $user['member_id']]);
-        $memberName = $nameStmt->fetch();
-        if ($memberName) {
-            $displayName = trim($memberName['first_name'] . ' ' . $memberName['last_name']);
-        }
-    }
-    $avatarInitial = strtoupper(mb_substr($displayName, 0, 1));
-}
 
 // Navigation items and their required permissions.
 $navItems = [
@@ -51,17 +37,17 @@ $navItems = [
     'tasks' => [
         'label' => 'Tasks',
         'path' => '/modules/tasks/index.php',
-        'permission' => 'events'
+        'permission' => 'tasks'
     ],
     'teams' => [
         'label' => 'Teams',
         'path' => '/modules/teams/index.php',
-        'permission' => 'events'
+        'permission' => 'teams'
     ],
     'attendance' => [
         'label' => 'Attendance',
         'path' => '/modules/attendance/index.php',
-        'permission' => 'events'
+        'permission' => 'attendance'
     ],
     'documents' => [
         'label' => 'Documents',
@@ -88,19 +74,21 @@ $navItems = [
         'path' => '/modules/finance/index.php',
         'permission' => 'finance'
     ],
+<<<<<<< HEAD
     'import' => [
         'label' => 'Data Import',
         'path' => '/modules/import/index.php',
         'permission' => ['members', 'finance']   // visible with either permission
+=======
+    'expenses' => [
+        'label' => 'Expenses',
+        'path' => '/modules/finance/expenses.php',
+        'permission' => 'finance'
+>>>>>>> 41d97c7b02f9a44df2cd26ad768b160ed9c68f2e
     ],
     'users' => [
         'label' => 'User Management',
         'path' => '/modules/users/role_management.php',
-        'permission' => 'users'
-    ],
-    'turnover' => [
-        'label' => 'Officer Turnover',
-        'path' => '/modules/users/officer_turnover.php',
         'permission' => 'users'
     ],
 ];
@@ -132,14 +120,18 @@ $icons = [
 
     'finance' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
 
+<<<<<<< HEAD
     'import' => '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
 
     'users' => '<circle cx="9" cy="8" r="3"/><path d="M2 20c.5-3.5 3-5 7-5s6.5 1.5 7 5M17 8h5M19.5 5.5v5"/>',
+=======
+    'expenses' => '<path d="M12 3v18M16.5 7.5c-.8-1.2-2.4-2-4.5-2-2.6 0-4 1.2-4 2.9 0 4 8.5 1.8 8.5 6 0 1.8-1.7 3.1-4.5 3.1-2.3 0-4-.9-4.8-2.3"/>',
+>>>>>>> 41d97c7b02f9a44df2cd26ad768b160ed9c68f2e
 
-    'turnover' => '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    'users' => '<circle cx="9" cy="8" r="3"/><path d="M2 20c.5-3.5 3-5 7-5s6.5 1.5 7 5M17 8h5M19.5 5.5v5"/>',
 ];
 
-// Build navigation strictly according to the user's role permissions.
+// Build navigation according to the user's permissions.
 $visibleNav = [];
 
 if ($user) {
@@ -150,6 +142,16 @@ if ($user) {
                 break;
             }
         }
+    }
+
+    // Dashboard is available to every logged-in account.
+    $visibleNav = [
+        'dashboard' => $navItems['dashboard']
+    ] + $visibleNav;
+
+    // User Management is Admin-only.
+    if ($user['role_name'] === 'Admin') {
+        $visibleNav['users'] = $navItems['users'];
     }
 }
 ?>
@@ -238,20 +240,23 @@ if ($user) {
 
         <div class="sidebar-user">
 
-            <span class="avatar" style="flex-shrink: 0;">
-                <?= e($avatarInitial) ?>
+            <span class="avatar">
+                <?= $user
+                    ? strtoupper(substr($user['email'], 0, 1))
+                    : 'G'
+                ?>
             </span>
 
-            <span style="min-width: 0; overflow: hidden;">
+            <span>
 
-                <strong
-                    title="<?= e($user ? $user['email'] : 'Guest') ?>"
-                    style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
-                >
-                    <?= e($displayName) ?>
+                <strong>
+                    <?= $user
+                        ? e($user['email'])
+                        : 'Guest'
+                    ?>
                 </strong>
 
-                <small style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                <small>
                     <?= $user
                         ? e($user['role_name'])
                         : 'Not signed in'
