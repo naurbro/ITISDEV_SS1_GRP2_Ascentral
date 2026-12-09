@@ -1,6 +1,9 @@
 <?php
 // Officer Directory: lists the current term's officers, grouped by branch.
 require_once __DIR__ . '/../../includes/db.php';
+require_once __DIR__ . '/../../includes/auth.php';
+
+$currentUser = require_module_access($pdo, 'members');
 
 // Current term = the term that includes today; if none, the most recent term
 $term = $pdo->query('SELECT * FROM terms WHERE CURDATE() BETWEEN start_date AND end_date ORDER BY start_date DESC LIMIT 1')->fetch()

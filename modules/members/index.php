@@ -1,6 +1,10 @@
 <?php
 // Member Records (US-03) and Membership Status (US-04): list, search, filter by status, counts.
+
 require_once __DIR__ . '/../../includes/db.php';
+require_once __DIR__ . '/../../includes/auth.php';
+
+$currentUser = require_module_access($pdo, 'members');
 
 $search = trim($_GET['q'] ?? '');
 $status = $_GET['status'] ?? '';

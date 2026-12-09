@@ -1,7 +1,11 @@
 <?php
 // Edit a member, including their Active/Inactive status (US-03, US-04)
+
 require_once __DIR__ . '/../../includes/db.php';
+require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/functions.php';
+
+$currentUser = require_module_access($pdo, 'members');
 
 $id = (int) ($_GET['id'] ?? 0);
 $stmt = $pdo->prepare('SELECT * FROM members WHERE member_id = ?');
