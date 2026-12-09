@@ -13,8 +13,23 @@ $pageTitle = $pageTitle ?? 'Ascentral';
 $pageSubtitle = $pageSubtitle ?? '';
 $activeNav = $activeNav ?? '';
 
-// Get the currently logged-in user.
+// Get the currently logged-in user and resolve their full name if linked to a member record.
 $user = auth_user($pdo);
+$displayName = 'Guest';
+$avatarInitial = 'G';
+
+if ($user) {
+    $displayName = $user['email'];
+    if (!empty($user['member_id'])) {
+        $nameStmt = $pdo->prepare("SELECT first_name, last_name FROM members WHERE member_id = ? LIMIT 1");
+        $nameStmt->execute([(int) $user['member_id']]);
+        $memberName = $nameStmt->fetch();
+        if ($memberName) {
+            $displayName = trim($memberName['first_name'] . ' ' . $memberName['last_name']);
+        }
+    }
+    $avatarInitial = strtoupper(mb_substr($displayName, 0, 1));
+}
 
 // Navigation items and their required permissions.
 $navItems = [
@@ -213,23 +228,20 @@ if ($user) {
 
         <div class="sidebar-user">
 
-            <span class="avatar">
-                <?= $user
-                    ? strtoupper(substr($user['email'], 0, 1))
-                    : 'G'
-                ?>
+            <span class="avatar" style="flex-shrink: 0;">
+                <?= e($avatarInitial) ?>
             </span>
 
-            <span>
+            <span style="min-width: 0; overflow: hidden;">
 
-                <strong>
-                    <?= $user
-                        ? e($user['email'])
-                        : 'Guest'
-                    ?>
+                <strong
+                    title="<?= e($user ? $user['email'] : 'Guest') ?>"
+                    style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                >
+                    <?= e($displayName) ?>
                 </strong>
 
-                <small>
+                <small style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     <?= $user
                         ? e($user['role_name'])
                         : 'Not signed in'
