@@ -2,6 +2,16 @@
 <?php
 
 /**
+ * Get the currently logged-in user's ID.
+ */
+if (!function_exists('current_user_id')) {
+    function current_user_id(): int
+    {
+        return (int) ($_SESSION['user_id'] ?? 1);
+    }
+}
+
+/**
  * Retrieve all payment records with member and term information.
  */
 function get_payment_records(PDO $pdo): array
@@ -61,7 +71,57 @@ function get_payment_terms(PDO $pdo): array
 }
 
 /**
+ * Retrieve all academic terms, newest first.
+ */
+function all_terms(PDO $pdo): array
+{
+    return $pdo->query("
+        SELECT *
+        FROM terms
+        ORDER BY start_date DESC
+    ")->fetchAll();
+}
+
+/**
+ * Select the requested term, the current term,
+ * or the newest available term.
+ */
+function pick_term(array $terms, int $requested): ?array
+{
+    foreach ($terms as $term) {
+        if ((int) $term['term_id'] === $requested) {
+            return $term;
+        }
+    }
+
+    $today = date('Y-m-d');
+
+    foreach ($terms as $term) {
+        if (
+            isset($term['start_date'], $term['end_date']) &&
+            $today >= $term['start_date'] &&
+            $today <= $term['end_date']
+        ) {
+            return $term;
+        }
+    }
+
+    return $terms[0] ?? null;
+}
+
+/**
+ * Format an academic term label.
+ */
+function term_label(array $term): string
+{
+    return 'AY ' . $term['academic_year']
+        . ' · Term ' . (int) $term['term_no'];
+}
+
+/**
  * Validate payment form data.
+ *
+ * Returns a list of validation error messages.
  */
 function validate_payment_input(array $data): array
 {
@@ -69,9 +129,9 @@ function validate_payment_input(array $data): array
 
     $memberId = (int) ($data['member_id'] ?? 0);
     $termId = (int) ($data['term_id'] ?? 0);
-    $amount = trim($data['amount'] ?? '');
-    $paymentDate = trim($data['payment_date'] ?? '');
-    $referenceNo = trim($data['reference_no'] ?? '');
+    $amount = trim((string) ($data['amount'] ?? ''));
+    $paymentDate = trim((string) ($data['payment_date'] ?? ''));
+    $referenceNo = trim((string) ($data['reference_no'] ?? ''));
 
     if ($memberId <= 0) {
         $errors[] = 'Please select a member.';
@@ -81,8 +141,11 @@ function validate_payment_input(array $data): array
         $errors[] = 'Please select an academic term.';
     }
 
-    if (!is_numeric($amount) || (float) $amount <= 0) {
-        $errors[] = 'Payment amount must be greater than zero.';
+    if (
+        !preg_match('/^\d{1,8}(\.\d{1,2})?$/', $amount) ||
+        (float) $amount <= 0
+    ) {
+        $errors[] = 'Payment amount must be greater than zero and have up to two decimal places.';
     }
 
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $paymentDate)) {
@@ -92,11 +155,78 @@ function validate_payment_input(array $data): array
 
         if (!$date || $date->format('Y-m-d') !== $paymentDate) {
             $errors[] = 'Please enter a valid payment date.';
+        } elseif ($paymentDate > date('Y-m-d')) {
+            $errors[] = 'Payment date cannot be in the future.';
         }
     }
 
-    if (strlen($referenceNo) > 50) {
-        $errors[] = 'Reference number must not exceed 50 characters.';
+    if ($referenceNo === '' || strlen($referenceNo) > 50) {
+        $errors[] = 'Please enter a reference number of up to 50 characters.';
+    }
+
+    return $errors;
+}
+
+/**
+ * Validate payment data and check for duplicate payments.
+ *
+ * This helper is available for payment creation workflows
+ * that need to prevent a member from paying twice for the same term.
+ *
+ * Returns field => message.
+ */
+function validate_payment(PDO $pdo, array $payment, int $termId): array
+{
+    $errors = [];
+
+    $memberId = (int) ($payment['member_id'] ?? 0);
+    $amount = trim((string) ($payment['amount'] ?? ''));
+    $paymentDate = trim((string) ($payment['payment_date'] ?? ''));
+    $referenceNo = trim((string) ($payment['reference_no'] ?? ''));
+
+    $stmt = $pdo->prepare("
+        SELECT 1
+        FROM members
+        WHERE member_id = ?
+    ");
+    $stmt->execute([$memberId]);
+
+    if (!$stmt->fetch()) {
+        $errors['member_id'] = 'Choose a valid member.';
+    } else {
+        $stmt = $pdo->prepare("
+            SELECT 1
+            FROM fee_payments
+            WHERE member_id = ?
+              AND term_id = ?
+        ");
+        $stmt->execute([$memberId, $termId]);
+
+        if ($stmt->fetch()) {
+            $errors['member_id'] =
+                'This member already has a payment for this term.';
+        }
+    }
+
+    if (
+        !preg_match('/^\d{1,8}(\.\d{1,2})?$/', $amount) ||
+        (float) $amount <= 0
+    ) {
+        $errors['amount'] =
+            'Enter an amount greater than zero with up to two decimal places.';
+    }
+
+    $date = DateTime::createFromFormat('!Y-m-d', $paymentDate);
+
+    if (!$date || $date->format('Y-m-d') !== $paymentDate) {
+        $errors['payment_date'] = 'Enter a valid payment date.';
+    } elseif ($paymentDate > date('Y-m-d')) {
+        $errors['payment_date'] = 'Payment date cannot be in the future.';
+    }
+
+    if ($referenceNo === '' || strlen($referenceNo) > 50) {
+        $errors['reference_no'] =
+            'Enter a reference number of up to 50 characters.';
     }
 
     return $errors;

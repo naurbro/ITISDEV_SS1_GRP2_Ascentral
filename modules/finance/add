@@ -1,0 +1,106 @@
+<?php
+// Record a membership fee payment.
+require_once __DIR__ . '/../../includes/db.php';
+require_once __DIR__ . '/functions.php';
+
+$term = pick_term(all_terms($pdo), (int) ($_GET['term'] ?? 0));
+if (!$term) {
+    header('Location: index.php');
+    exit;
+}
+$termId = (int) $term['term_id'];
+
+$payment = [
+    'member_id'    => $_GET['member'] ?? '',
+    'amount'       => $term['membership_fee'] > 0 ? $term['membership_fee'] : '',
+    'payment_date' => date('Y-m-d'),
+    'reference_no' => '',
+];
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach (array_keys($payment) as $field) {
+        $payment[$field] = trim($_POST[$field] ?? '');
+    }
+    $errors = validate_payment($pdo, $payment, $termId);
+
+    if (!$errors) {
+        try {
+            $stmt = $pdo->prepare(
+                'INSERT INTO fee_payments (member_id, term_id, amount, payment_date, reference_no, recorded_by)
+                 VALUES (?, ?, ?, ?, ?, ?)'
+            );
+            $stmt->execute([
+                (int) $payment['member_id'], $termId, $payment['amount'],
+                $payment['payment_date'], $payment['reference_no'], current_user_id(),
+            ]);
+            header('Location: index.php?term=' . $termId . '&msg=added');
+            exit;
+        } catch (PDOException $ex) {
+            if ($ex->getCode() !== '23000') {
+                throw $ex;
+            }
+            // The database's UNIQUE (member_id, term_id) rule caught a double submit
+            $errors['member_id'] = 'This member already has a payment for this term.';
+        }
+    }
+}
+
+// Only active members who have not paid this term
+$stmt = $pdo->prepare(
+    "SELECT m.member_id, m.first_name, m.last_name, m.id_number
+     FROM members m
+     LEFT JOIN fee_payments p ON p.member_id = m.member_id AND p.term_id = ?
+     WHERE m.status = 'Active' AND p.payment_id IS NULL
+     ORDER BY m.last_name, m.first_name"
+);
+$stmt->execute([$termId]);
+$members = $stmt->fetchAll();
+
+$err = fn(string $f) => isset($errors[$f]) ? '<div class="field-error">' . e($errors[$f]) . '</div>' : '';
+$cls = fn(string $f) => isset($errors[$f]) ? 'field has-error' : 'field';
+
+$pageTitle    = 'Record payment';
+$pageSubtitle = term_label($term);
+$activeNav    = 'finance';
+require_once __DIR__ . '/../../includes/header.php';
+?>
+<?php if ($errors): ?><div class="alert alert-error">Please fix the highlighted fields.</div><?php endif; ?>
+
+<form method="post" action="add.php?term=<?= $termId ?>" class="card card-pad" novalidate>
+    <div class="form-grid">
+        <div class="<?= $cls('member_id') ?>">
+            <label for="member_id">Member</label>
+            <select id="member_id" name="member_id">
+                <option value="">Choose a member…</option>
+                <?php foreach ($members as $m): ?>
+                    <option value="<?= (int) $m['member_id'] ?>" <?= (string) $m['member_id'] === (string) $payment['member_id'] ? 'selected' : '' ?>>
+                        <?= e($m['last_name'] . ', ' . $m['first_name'] . ' (' . $m['id_number'] . ')') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <?= $err('member_id') ?>
+        </div>
+        <div class="<?= $cls('amount') ?>">
+            <label for="amount">Amount (₱)</label>
+            <input type="number" id="amount" name="amount" step="0.01" min="0.01" value="<?= e($payment['amount']) ?>">
+            <?= $err('amount') ?>
+        </div>
+        <div class="<?= $cls('payment_date') ?>">
+            <label for="payment_date">Date paid</label>
+            <input type="date" id="payment_date" name="payment_date" max="<?= date('Y-m-d') ?>" value="<?= e($payment['payment_date']) ?>">
+            <?= $err('payment_date') ?>
+        </div>
+        <div class="<?= $cls('reference_no') ?>">
+            <label for="reference_no">Reference number</label>
+            <input type="text" id="reference_no" name="reference_no" maxlength="50" placeholder="GCash or receipt number" value="<?= e($payment['reference_no']) ?>">
+            <?= $err('reference_no') ?>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn">Record payment</button>
+        <a href="index.php?term=<?= $termId ?>" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<?php require_once __DIR__ . '/../../includes/footer.php'; ?>
