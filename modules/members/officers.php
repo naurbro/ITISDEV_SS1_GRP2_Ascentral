@@ -1,5 +1,5 @@
 <?php
-// Officer Directory: lists the current term's active officers, grouped by branch.
+// Officer Directory: lists the current term's active officers, grouped by branch, plus full historical archive.
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
@@ -37,11 +37,32 @@ foreach ($officers as $o) {
     $groups[$o['branch_name'] ?? 'Executive Board'][] = $o;
 }
 
+// Full history of past / stepped-down officers and previous terms
+$pastOfficers = $pdo->query(
+    'SELECT
+        ot.officer_term_id,
+        ot.is_active,
+        t.academic_year,
+        t.term_no,
+        b.branch_name,
+        ot.position,
+        m.id_number,
+        m.first_name,
+        m.last_name,
+        m.dlsu_email
+     FROM officer_terms ot
+     INNER JOIN terms t   ON t.term_id = ot.term_id
+     INNER JOIN members m ON m.member_id = ot.member_id
+     LEFT JOIN branches b ON b.branch_id = ot.branch_id
+     WHERE ot.is_active = 0' . ($term ? ' OR ot.term_id != ' . (int) $term['term_id'] : '') . '
+     ORDER BY t.start_date DESC, t.term_no DESC, b.branch_id IS NULL DESC, b.branch_id, ot.position, m.last_name'
+)->fetchAll();
+
 $initials = fn(array $m) => strtoupper(mb_substr($m['first_name'], 0, 1) . mb_substr($m['last_name'], 0, 1));
 $flash = ($_GET['msg'] ?? '') === 'added' ? 'Officer added.' : null;
 
 $pageTitle    = 'Officer Directory';
-$pageSubtitle = 'Current officers by branch';
+$pageSubtitle = 'Current officers by branch and historical officer records';
 $activeNav    = 'officers';
 require_once __DIR__ . '/../../includes/header.php';
 ?>
@@ -79,5 +100,43 @@ require_once __DIR__ . '/../../includes/header.php';
     <?php endforeach; ?>
     </div>
 <?php endif; ?>
+
+<div class="card card-pad" style="margin-top: 28px;">
+    <h2>Officer History</h2>
+    <p>Archive of previous officers and completed terms.</p>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Term</th>
+                    <th>Branch</th>
+                    <th>Position</th>
+                    <th>Officer Name</th>
+                    <th>ID Number</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (!$pastOfficers): ?>
+                    <tr><td colspan="7">No previous officer records yet.</td></tr>
+                <?php else: ?>
+                    <?php foreach ($pastOfficers as $past): ?>
+                        <tr>
+                            <td>AY <?= e($past['academic_year']) ?> · Term <?= (int) $past['term_no'] ?></td>
+                            <td><?= e($past['branch_name'] ?? 'Executive Board') ?></td>
+                            <td><?= e($past['position']) ?></td>
+                            <td><?= e($past['first_name'] . ' ' . $past['last_name']) ?></td>
+                            <td><?= e($past['id_number']) ?></td>
+                            <td><?= e($past['dlsu_email']) ?></td>
+                            <td><?= (int) $past['is_active'] === 1 ? 'Completed Term' : 'Stepped Down' ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
