@@ -1,9 +1,16 @@
 <?php
-// Officer Directory: lists the current term's officers, grouped by branch.
+// Officer Directory: lists the current term's active officers, grouped by branch.
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
 $currentUser = require_module_access($pdo, 'members');
+
+// Ensure officer_terms has is_active column in case this page loads before Officer Turnover
+try {
+    $pdo->exec("ALTER TABLE officer_terms ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1");
+} catch (Throwable $e) {
+    // Column already exists
+}
 
 // Current term = the term that includes today; if none, the most recent term
 $term = $pdo->query('SELECT * FROM terms WHERE CURDATE() BETWEEN start_date AND end_date ORDER BY start_date DESC LIMIT 1')->fetch()
@@ -17,6 +24,7 @@ if ($term) {
          JOIN members m       ON m.member_id = o.member_id
          LEFT JOIN branches b ON b.branch_id = o.branch_id
          WHERE o.term_id = ?
+           AND o.is_active = 1
          ORDER BY b.branch_id IS NOT NULL, b.branch_id, o.position, m.last_name'
     );
     $stmt->execute([$term['term_id']]);
@@ -49,7 +57,7 @@ require_once __DIR__ . '/../../includes/header.php';
 </div>
 
 <?php if (!$officers): ?>
-    <div class="card empty"><strong>No officers listed for this term</strong>Add officers to build the directory.</div>
+    <div class="card empty"><strong>No active officers listed for this term</strong>Add officers to build the directory.</div>
 <?php else: ?>
     <div class="branch-grid">
     <?php foreach ($groups as $branch => $list): ?>

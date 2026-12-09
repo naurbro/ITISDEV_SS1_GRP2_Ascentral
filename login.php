@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -129,10 +128,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #a12b2b;
         }
 
-        /* Create Account Link */
+        /* Create Account & Forgot Password Links */
         .register-link {
             text-align: center;
-            margin-top: 22px;
+            margin-top: 14px;
             margin-bottom: 0 !important;
             font-size: 14px;
         }
@@ -193,6 +192,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Sign In
         </button>
     </form>
+
+    <p class="register-link" style="margin-top: 20px;">
+        <a href="forgot_password.php">Forgot your password?</a>
+    </p>
 
     <p class="register-link">
         Don't have an account?

@@ -1,4 +1,3 @@
-
 <?php
 // Shared Ascentral page header.
 require_once __DIR__ . '/db.php';
@@ -37,17 +36,17 @@ $navItems = [
     'tasks' => [
         'label' => 'Tasks',
         'path' => '/modules/tasks/index.php',
-        'permission' => 'tasks'
+        'permission' => 'events'
     ],
     'teams' => [
         'label' => 'Teams',
         'path' => '/modules/teams/index.php',
-        'permission' => 'teams'
+        'permission' => 'events'
     ],
     'attendance' => [
         'label' => 'Attendance',
         'path' => '/modules/attendance/index.php',
-        'permission' => 'attendance'
+        'permission' => 'events'
     ],
     'documents' => [
         'label' => 'Documents',
@@ -77,6 +76,11 @@ $navItems = [
     'users' => [
         'label' => 'User Management',
         'path' => '/modules/users/role_management.php',
+        'permission' => 'users'
+    ],
+    'turnover' => [
+        'label' => 'Officer Turnover',
+        'path' => '/modules/users/officer_turnover.php',
         'permission' => 'users'
     ],
 ];
@@ -109,9 +113,11 @@ $icons = [
     'finance' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
 
     'users' => '<circle cx="9" cy="8" r="3"/><path d="M2 20c.5-3.5 3-5 7-5s6.5 1.5 7 5M17 8h5M19.5 5.5v5"/>',
+
+    'turnover' => '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
 ];
 
-// Build navigation according to the user's permissions.
+// Build navigation strictly according to the user's role permissions.
 $visibleNav = [];
 
 if ($user) {
@@ -119,16 +125,6 @@ if ($user) {
         if (has_module_permission($pdo, $item['permission'])) {
             $visibleNav[$key] = $item;
         }
-    }
-
-    // Dashboard is available to every logged-in account.
-    $visibleNav = [
-        'dashboard' => $navItems['dashboard']
-    ] + $visibleNav;
-
-    // User Management is Admin-only.
-    if ($user['role_name'] === 'Admin') {
-        $visibleNav['users'] = $navItems['users'];
     }
 }
 ?>

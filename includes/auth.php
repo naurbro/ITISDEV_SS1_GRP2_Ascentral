@@ -1,8 +1,23 @@
-
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
+}
+
+/**
+ * Dynamically detect the project's base URL path from DOCUMENT_ROOT
+ * so redirects and links work regardless of the local folder name.
+ */
+function app_base_url(): string
+{
+    $projectDir = str_replace('\\', '/', realpath(__DIR__ . '/..'));
+    $docRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']));
+
+    if ($projectDir !== false && $docRoot !== false && strpos($projectDir, $docRoot) === 0) {
+        return rtrim(substr($projectDir, strlen($docRoot)), '/');
+    }
+
+    return '/ITISDEV_SS1_GRP2_Ascentral';
 }
 
 /**
@@ -79,13 +94,49 @@ function has_module_permission(PDO $pdo, string $moduleKey): bool
 }
 
 /**
- * Display a friendly access denied page.
+ * Determine the default landing page for the current user's role.
  */
-function show_access_denied(): void
+function get_role_home_page(PDO $pdo): array
+{
+    $baseUrl = app_base_url();
+
+    $candidates = [
+        'dashboard'     => ['path' => '/index.php',                        'label' => 'Back to Dashboard'],
+        'announcements' => ['path' => '/modules/announcements/index.php', 'label' => 'Back to Announcements'],
+        'members'       => ['path' => '/modules/members/index.php',       'label' => 'Back to Members'],
+        'finance'       => ['path' => '/modules/finance/index.php',       'label' => 'Back to Finance'],
+        'events'        => ['path' => '/modules/events/index.php',        'label' => 'Back to Events'],
+        'partners'      => ['path' => '/modules/partners/index.php',      'label' => 'Back to Partners'],
+        'documents'     => ['path' => '/modules/documents/index.php',     'label' => 'Back to Documents'],
+        'users'         => ['path' => '/modules/users/role_management.php', 'label' => 'Back to User Management'],
+    ];
+
+    foreach ($candidates as $moduleKey => $target) {
+        if (has_module_permission($pdo, $moduleKey)) {
+            return [
+                'url'   => $baseUrl . $target['path'],
+                'label' => $target['label'],
+            ];
+        }
+    }
+
+    return [
+        'url'   => $baseUrl . '/logout.php',
+        'label' => 'Sign Out',
+    ];
+}
+
+/**
+ * Display a friendly access denied page with a role-appropriate return link.
+ */
+function show_access_denied(?PDO $pdo = null): void
 {
     http_response_code(403);
 
-    $baseUrl = '/ITISDEV_SS1_GRP2_Ascentral';
+    $baseUrl = app_base_url();
+    $home = $pdo
+        ? get_role_home_page($pdo)
+        : ['url' => $baseUrl . '/index.php', 'label' => 'Back to Home'];
 
     echo '<!DOCTYPE html>
     <html lang="en">
@@ -93,7 +144,7 @@ function show_access_denied(): void
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Access Denied · Ascentral</title>
-        <link rel="stylesheet" href="' . $baseUrl . '/assets/css/style.css">
+        <link rel="stylesheet" href="' . htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') . '/assets/css/style.css">
         <style>
             body {
                 margin: 0;
@@ -165,20 +216,20 @@ function show_access_denied(): void
 
             <p>
                 Sorry! Your account does not have permission
-                to access this page. Please return to your
-                dashboard or go back to your previous page.
+                to access this page. Please return to an allowed
+                page or go back to your previous page.
             </p>
 
             <div class="denied-actions">
-                <a href="' . $baseUrl . '/index.php">
-                    Back to Dashboard
+                <a href="' . htmlspecialchars($home['url'], ENT_QUOTES, 'UTF-8') . '">
+                    ' . htmlspecialchars($home['label'], ENT_QUOTES, 'UTF-8') . '
                 </a>
 
                 <button type="button"
                     onclick="if (history.length > 1) {
                         history.back();
                     } else {
-                        window.location.href = \'' . $baseUrl . '/index.php\';
+                        window.location.href = \'' . htmlspecialchars($home['url'], ENT_QUOTES, 'UTF-8') . '\';
                     }">
                     Go Back
                 </button>
@@ -195,7 +246,7 @@ function show_access_denied(): void
  */
 function require_module_access(PDO $pdo, string $moduleKey): array
 {
-    $baseUrl = '/ITISDEV_SS1_GRP2_Ascentral';
+    $baseUrl = app_base_url();
 
     if (!is_logged_in()) {
         header("Location: {$baseUrl}/login.php");
@@ -218,7 +269,7 @@ function require_module_access(PDO $pdo, string $moduleKey): array
     }
 
     if (!has_module_permission($pdo, $moduleKey)) {
-        show_access_denied();
+        show_access_denied($pdo);
     }
 
     return $user;
