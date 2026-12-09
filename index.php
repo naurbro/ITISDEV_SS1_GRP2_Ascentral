@@ -42,9 +42,20 @@ $currentTerm = $pdo->query("
     LIMIT 1
 ")->fetch();
 
+// Ensure officer_terms has is_active column on fresh teammate databases
+try {
+    $pdo->exec("ALTER TABLE officer_terms ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1");
+} catch (Throwable $e) {
+    // Column already exists
+}
+
 // 1. Member Summary
 $activeMembers = (int) $pdo->query("SELECT COUNT(*) FROM members WHERE status = 'Active'")->fetchColumn();
-$activeOfficers = (int) $pdo->query("SELECT COUNT(*) FROM officer_terms WHERE is_active = 1")->fetchColumn();
+try {
+    $activeOfficers = (int) $pdo->query("SELECT COUNT(*) FROM officer_terms WHERE is_active = 1")->fetchColumn();
+} catch (Throwable $e) {
+    $activeOfficers = (int) $pdo->query("SELECT COUNT(*) FROM officer_terms")->fetchColumn();
+}
 
 // 2. Finance Summary (for officers/admin)
 $totalFees = 0.0;
