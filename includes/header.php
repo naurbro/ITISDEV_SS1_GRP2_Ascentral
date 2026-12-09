@@ -74,17 +74,15 @@ $navItems = [
         'path' => '/modules/finance/index.php',
         'permission' => 'finance'
     ],
-<<<<<<< HEAD
+        'expenses' => [
+        'label' => 'Expenses',
+        'path' => '/modules/finance/expenses.php',
+        'permission' => 'finance'
+    ],
     'import' => [
         'label' => 'Data Import',
         'path' => '/modules/import/index.php',
         'permission' => ['members', 'finance']   // visible with either permission
-=======
-    'expenses' => [
-        'label' => 'Expenses',
-        'path' => '/modules/finance/expenses.php',
-        'permission' => 'finance'
->>>>>>> 41d97c7b02f9a44df2cd26ad768b160ed9c68f2e
     ],
     'users' => [
         'label' => 'User Management',
@@ -120,13 +118,9 @@ $icons = [
 
     'finance' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
 
-<<<<<<< HEAD
-    'import' => '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+        'expenses' => '<path d="M12 3v18M16.5 7.5c-.8-1.2-2.4-2-4.5-2-2.6 0-4 1.2-4 2.9 0 4 8.5 1.8 8.5 6 0 1.8-1.7 3.1-4.5 3.1-2.3 0-4-.9-4.8-2.3"/>',
 
-    'users' => '<circle cx="9" cy="8" r="3"/><path d="M2 20c.5-3.5 3-5 7-5s6.5 1.5 7 5M17 8h5M19.5 5.5v5"/>',
-=======
-    'expenses' => '<path d="M12 3v18M16.5 7.5c-.8-1.2-2.4-2-4.5-2-2.6 0-4 1.2-4 2.9 0 4 8.5 1.8 8.5 6 0 1.8-1.7 3.1-4.5 3.1-2.3 0-4-.9-4.8-2.3"/>',
->>>>>>> 41d97c7b02f9a44df2cd26ad768b160ed9c68f2e
+    'import' => '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
 
     'users' => '<circle cx="9" cy="8" r="3"/><path d="M2 20c.5-3.5 3-5 7-5s6.5 1.5 7 5M17 8h5M19.5 5.5v5"/>',
 ];
